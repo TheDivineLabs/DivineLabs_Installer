@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   native:
-    name: Native AOT / ${{ matrix.runtime }}
+    name: Rust / ${{ matrix.runtime }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,52 +24,28 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.402'
+      - run: rustup toolchain install stable --profile minimal
       - name: Linux native dependencies
         if: startsWith(matrix.runtime, 'linux-')
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libx11-6 libice6 libsm6 libfontconfig1
-      - name: Transaction contract tests
-        run: dotnet run --project tests/DivineLabs.Installer.Tests -c Release
-      - name: Build independent embedding hosts
-        run: dotnet build DivineLabs.Installer.slnx -c Release
-      - name: Pack public libraries and build external consumers
-        if: matrix.runtime == 'win-x64'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libx11-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
+      - name: Transaction recovery and compatibility checks
+        run: cargo +stable test --locked --no-default-features --lib
+      - name: Build native Rust SDK
         shell: pwsh
-        run: |
-          ./scripts/pack-libraries.ps1 -Output './artifacts/libraries'
-          dotnet build examples/embedded-launcher -c Release -p:UseInstallerPackages=true -p:RestoreAdditionalProjectSources="$PWD/artifacts/libraries"
-          if ($LASTEXITCODE -ne 0) { throw 'Embedded package consumer failed.' }
-          dotnet build examples/classic-host -c Release -p:UseInstallerPackages=true -p:RestoreAdditionalProjectSources="$PWD/artifacts/libraries"
-          if ($LASTEXITCODE -ne 0) { throw 'Classic package consumer failed.' }
-      - name: Publish Native AOT SDK
-        shell: pwsh
-        run: ./scripts/publish.ps1 -Runtime '${{ matrix.runtime }}' -Output '${{ github.workspace }}/artifacts/sdk-${{ matrix.runtime }}'
-      - name: Native config / installation / installed uninstaller smoke
+        run: ./scripts/publish.ps1 -Runtime '${{ matrix.runtime }}' -Output './artifacts/sdk-${{ matrix.runtime }}'
+      - name: Native installation and installed uninstaller smoke
         shell: pwsh
         run: ./scripts/smoke-native.ps1 -Sdk './artifacts/sdk-${{ matrix.runtime }}' -Work './artifacts/smoke-${{ matrix.runtime }}'
-      - name: Avalonia screenshots
-        if: matrix.runtime == 'win-x64'
-        run: dotnet run --project tests/DivineLabs.Installer.Visuals -c Release -- artifacts/screenshots
       - name: Archive SDK
         shell: pwsh
         run: |
           $directory = 'artifacts/sdk-${{ matrix.runtime }}'
           if ($IsWindows) { Compress-Archive -Path "$directory/*" -DestinationPath 'artifacts/DivineLabs-Installer-${{ matrix.runtime }}.zip' }
-          else { tar -czf 'artifacts/DivineLabs-Installer-${{ matrix.runtime }}.tar.gz' -C $directory . }
+          else { tar -czf 'artifacts/DivineLabs-Installer-${{ matrix.runtime }}.tar.gz' -C $directory .; if ($LASTEXITCODE) { throw 'SDK archive failed' } }
       - uses: actions/upload-artifact@v4
         with:
           name: DivineLabs-Installer-${{ matrix.runtime }}
           path: |
             artifacts/DivineLabs-Installer-*
             artifacts/smoke-${{ matrix.runtime }}/result.json
-            artifacts/screenshots/
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        if: matrix.runtime == 'win-x64'
-        with:
-          name: DivineLabs-Installer-libraries
-          path: artifacts/libraries/*.nupkg
           if-no-files-found: error

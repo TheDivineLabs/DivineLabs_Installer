@@ -2,7 +2,7 @@
 <img src="assets/DivineLabs.svg" width="72" height="72" alt="DivineLabs">
 <h1>DivineLabs Installer</h1>
 <p><strong>Ваше приложение. Ваш дизайн. Один конфиг.</strong></p>
-<p>Открытый конструктор установщиков для Windows, macOS и Linux.<br>Avalonia + .NET Native AOT · MIT</p>
+<p>Открытый конструктор установщиков для Windows, macOS и Linux.<br>Rust + egui · MIT</p>
 
 [Сайт](https://thedivinelabs.github.io/installer/) · [Скачать SDK](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.1) · [Настройки](docs/configuration.md) · [GitHub Action](docs/github-actions.md) · [Сообщить об ошибке](https://github.com/TheDivineLabs/DivineLabs_Installer/issues/new/choose)
 
@@ -10,6 +10,8 @@
 </div>
 
 ![Установщик — снимок настоящего интерфейса](docs/images/welcome.png)
+
+В ветке SDK 0.3 мастер, CLI и движок работают на Rust. Поддерживаются файлы конфигурации и пакеты выпусков 0.2.x. Документация по встраиванию в Avalonia относится к выпускам 0.2.x.
 
 Упакуйте готовую программу, задав название, версию, издателя, точку входа, обложку,
 иконку и лицензию в JSON. Встраивать библиотеки установщика в приложение не нужно.

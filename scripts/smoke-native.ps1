@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Sdk,[string]$Work='')
+param([Parameter(Mandatory)][string]$Sdk,[string]$Work='')
 $ErrorActionPreference='Stop'
 $Sdk=(Resolve-Path -LiteralPath $Sdk).Path
 if(-not $Work){$Work=Join-Path ([IO.Path]::GetTempPath()) ('DivineLabs-native-smoke-'+[Guid]::NewGuid().ToString('N'))}
@@ -24,7 +24,7 @@ function Run([string]$Executable,[string[]]$Arguments,[string]$WorkingDirectory)
 $sample=Join-Path $Work 'sample'
 Run $cli @('init','--dir',$sample)
 Run $cli @('validate','--config',"$sample/installer.json")
-# The build uses omitted defaults, not init's fully populated JSON. This catches AOT reader regressions.
+# The build uses omitted defaults, not init's fully populated JSON. This checks omitted fields in the portable config contract.
 $full=Get-Content -LiteralPath "$sample/installer.json" -Raw | ConvertFrom-Json
 $app=$full.applications.PSObject.Properties[$rid].Value
 $minimal=@{id=$full.id;name=$full.name;publisher=$full.publisher;version=$full.version;branding=@{};applications=@{}}
@@ -63,5 +63,5 @@ Run $uninstaller @('--uninstall','--silent','--remove-data','--dir',$target) $ta
 $deadline=(Get-Date).AddSeconds(30)
 while((Test-Path -LiteralPath $target)-and (Get-Date)-lt $deadline){Start-Sleep -Milliseconds 200}
 if(Test-Path -LiteralPath $target){throw 'Full native uninstaller left the owned installation root when launched from it.'}
-@{success=$true;runtime=$rid;nativeAot=$true;configBuild=$true;configDefaults=$true;installedUninstaller=$true;settingsPreserved=$true;fullRemovalFromInstallWorkingDirectory=$true;ownedRootRemoved=$true;integrations=$false;applicationLaunched=$false} | ConvertTo-Json | Set-Content -LiteralPath "$Work/result.json" -Encoding utf8
+@{success=$true;runtime=$rid;implementation='rust';configBuild=$true;configDefaults=$true;installedUninstaller=$true;settingsPreserved=$true;fullRemovalFromInstallWorkingDirectory=$true;ownedRootRemoved=$true;integrations=$false;applicationLaunched=$false} | ConvertTo-Json | Set-Content -LiteralPath "$Work/result.json" -Encoding utf8
 Write-Output "Native smoke passed: $rid; $Work/result.json"

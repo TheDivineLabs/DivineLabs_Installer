@@ -9,3 +9,7 @@ work/
 .DS_Store
 
 **/packages.feed.lock.json
+
+/target/
+!/rust/bin/
+!/rust/bin/*.rs

@@ -2,7 +2,7 @@
 <img src="assets/DivineLabs.svg" width="72" height="72" alt="DivineLabs">
 <h1>DivineLabs Installer</h1>
 <p><strong>Your app. Your branding. One config.</strong></p>
-<p>An installation engine, reusable UI and ready-made templates.<br>Avalonia + .NET Native AOT · Open source · MIT</p>
+<p>An installation engine, reusable UI and ready-made templates.<br>Rust + egui · Open source · MIT</p>
 
 [![Build](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml/badge.svg)](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml)
 [![Version](https://img.shields.io/github/v/release/TheDivineLabs/DivineLabs_Installer?include_prereleases&color=6658e8)](https://github.com/TheDivineLabs/DivineLabs_Installer/releases)
@@ -26,26 +26,24 @@ Change name, payload, entry point, cover, icon and license in JSON; the same UI 
 updates and removal. The interface follows DivineLabs Idle Slayer's maintenance design.
 No game artwork is bundled.
 
-- **Six native targets:** Windows, macOS and Linux; x64 and ARM64.
+- **Six SDK targets:** Windows, macOS and Linux on x64 and ARM64. Each Rust target is verified by its native build and smoke job.
 - **No .NET or WebView installation** on destination machines. Native OS/graphics dependencies still apply.
 - **Owned-file transactions:** SHA-256 checks, rollback, interrupted-process recovery and retained user data.
 - **Developer tools:** native CLI, editor schema, runnable example and GitHub Action without a .NET toolchain.
 - **Interface:** English/Russian, light/dark themes, matching setup and uninstall pages.
 
 Documentation is available in five languages; the interface currently supports **English and Russian**.
-This is an early **0.2.1 preview**. See delivery limits below before adopting it.
+The 0.3 SDK branch uses Rust for the CLI, desktop wizard and installation engine. Published 0.2.x builds and Avalonia embedding retain their original release links.
 
 ## Choose your integration
 
 | Use case | Start here |
 |---|---|
 | Build an installer from JSON | [Native SDK and three-command quick start](#download) |
-| Embed installation in your launcher | [Public engine API](docs/api.md) + [embedding guide](docs/embedding.md) |
-| Compose your own Avalonia screens | [Components and custom launcher example](examples/embedded-launcher/) |
-| Use the current design in your host | [DivineLabs Classic template](examples/classic-host/) |
+| Integrate installation into another Rust application | Native library with default features disabled. See the interface in rust/transaction.rs. |
+| Maintain an existing Avalonia host | [0.2.x embedding guide](docs/embedding.md) and [released .nupkg libraries](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.5) |
 
-Core, Platforms, Components and Templates.Classic are separate packable libraries.
-[Architecture](docs/architecture.md) · [Download .nupkg libraries](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.1)
+The Rust SDK exposes package validation, extraction and transactions independently of the desktop UI.
 
 ## Download
 
@@ -107,7 +105,7 @@ signed PKG, DEB or RPM packages. Per-product PE resources/macOS bundle icons are
 generated; the executable retains DivineLabs identity and UI branding comes from config.
 
 Windows: Installed Apps registration and optional desktop/Start-menu shortcuts. Shortcuts
-use the built-in Windows PowerShell/WScript integration. Linux: applications-menu entry,
+use the Windows Shell API. Linux: applications-menu entry,
 uninstall action and optional desktop launcher (desktop environments may require user trust).
 macOS: user Applications installation; no Dock/desktop shortcut generation in this version.
 
@@ -148,16 +146,18 @@ arbitrary applications or every Linux distribution.
 
 ## Build and verify
 
-Use `global.json`'s SDK and the native compiler: Windows MSVC/SDK, macOS Xcode CLI tools,
-or Linux clang/zlib development packages. Native AOT builds run on their target OS.
+Use stable Rust 1.89 or newer and the native linker for the target platform. The desktop
+wizard uses the platform's graphics stack. Linux additionally needs GL, X11 or Wayland
+and a desktop file-picker portal.
 
 ```sh
-dotnet build DivineLabs.Installer.slnx -c Release
-dotnet run --project tests/DivineLabs.Installer.Tests -c Release
+cargo +stable test --locked --no-default-features --lib
 pwsh ./scripts/publish.ps1 -Runtime linux-x64 -Output ./artifacts/sdk-linux-x64
 pwsh ./scripts/smoke-native.ps1 -Sdk ./artifacts/sdk-linux-x64
-dotnet run --project tests/DivineLabs.Installer.Visuals -c Release -- artifacts/screenshots
 ```
+
+The Rust developer tools accept the portable package and receipt schema used by released
+0.2.x installers. SDK metadata distinguishes the native Rust runtime from Native AOT.
 
 CI covers six OS/CPU targets: contracts, Native AOT SDK publication, configuration-driven
 bundle construction, installation and the **installed** uninstaller, including data retention.
