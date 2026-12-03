@@ -8,7 +8,7 @@
 [![Version](https://img.shields.io/github/v/release/TheDivineLabs/DivineLabs_Installer?include_prereleases&color=6658e8)](https://github.com/TheDivineLabs/DivineLabs_Installer/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6658e8)](LICENSE)
 
-[Website](https://thedivinelabs.github.io/installer/) · [Download SDK](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.1) · [Configuration](docs/configuration.md) · [GitHub Action](docs/github-actions.md) · [Issues](https://github.com/TheDivineLabs/DivineLabs_Installer/issues/new/choose)
+[Website](https://thedivinelabs.github.io/installer/) · [Rust SDK builds](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml) · [Configuration](docs/configuration.md) · [GitHub Action](docs/github-actions.md) · [Issues](https://github.com/TheDivineLabs/DivineLabs_Installer/issues/new/choose)
 
 **English** · [Русский](README.ru.md) · [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md) · [简体中文](docs/i18n/README.zh-CN.md)
 </div>
@@ -47,7 +47,9 @@ The Rust SDK exposes package validation, extraction and transactions independent
 
 ## Download
 
-Choose the SDK for the computer running `divinepack`. Extract it; keep `runtime/` beside the CLI.
+Download the build artifact for your platform and extract the SDK with `runtime/` next to **DivineLabs Pack** (`divinelabs-pack`). The Rust SDK also ships `divinepack` as a compatibility alias. [Rust SDK builds](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml)
+
+The published 0.2.x SDKs use `divinepack` for the same commands.
 
 | Platform | x64 | ARM64 |
 |---|---|---|
@@ -61,12 +63,12 @@ SDK archives contain the builder; generated installer archives are separate outp
 ## First installer in three commands
 
 ```sh
-./divinepack init --dir my-installer
-./divinepack validate --config my-installer/installer.json
-./divinepack build --config my-installer/installer.json --runtime linux-x64 --output my-output
+./divinelabs-pack init --dir my-installer
+./divinelabs-pack validate --config my-installer/installer.json
+./divinelabs-pack build --config my-installer/installer.json --runtime linux-x64 --output my-output
 ```
 
-This creates a working demo. In PowerShell use `.\divinepack.exe` and `--runtime win-x64`;
+This creates a working demo. In PowerShell use `.\divinelabs-pack.exe` and `--runtime win-x64`;
 on macOS choose `osx-arm64` or `osx-x64`. Then replace demo files in `application/` and edit
 `installer.json`. Config-only packaging needs no C#, Avalonia or .NET SDK. In-process embedding uses .NET 10 libraries.
 
@@ -116,11 +118,11 @@ The application payload is **not** duplicated into the maintenance runtime.
 ## Automation
 
 ```sh
-divinepack pack --config installer.json --runtime linux-x64 --output application.dlpack
-divinepack inspect --package application.dlpack
-divinepack install --package application.dlpack --dir ./test-app --no-integrations
-divinepack uninstall --dir ./test-app
-divinepack uninstall --dir ./test-app --remove-data
+divinelabs-pack pack --config installer.json --runtime linux-x64 --output application.dlpack
+divinelabs-pack inspect --package application.dlpack
+divinelabs-pack install --package application.dlpack --dir ./test-app --no-integrations
+divinelabs-pack uninstall --dir ./test-app
+divinelabs-pack uninstall --dir ./test-app --remove-data
 ```
 
 For GUI maintenance after CLI installation, supply `--runtime-dir` on `install`.

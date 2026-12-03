@@ -4,7 +4,7 @@
 <p><strong>Ваше приложение. Ваш дизайн. Один конфиг.</strong></p>
 <p>Открытый конструктор установщиков для Windows, macOS и Linux.<br>Rust + egui · MIT</p>
 
-[Сайт](https://thedivinelabs.github.io/installer/) · [Скачать SDK](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.1) · [Настройки](docs/configuration.md) · [GitHub Action](docs/github-actions.md) · [Сообщить об ошибке](https://github.com/TheDivineLabs/DivineLabs_Installer/issues/new/choose)
+[Сайт](https://thedivinelabs.github.io/installer/) · [Сборки Rust SDK](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml) · [Настройки](docs/configuration.md) · [GitHub Action](docs/github-actions.md) · [Сообщить об ошибке](https://github.com/TheDivineLabs/DivineLabs_Installer/issues/new/choose)
 
 [English](README.md) · **Русский** · [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md) · [简体中文](docs/i18n/README.zh-CN.md)
 </div>
@@ -33,18 +33,20 @@
 
 ## Быстрый старт
 
-Скачайте [SDK 0.2.1 Preview](https://github.com/TheDivineLabs/DivineLabs_Installer/releases/tag/v0.2.1)
-для своей ОС и архитектуры. Распакуйте; `runtime/` должна остаться рядом с `divinepack`.
+Скачайте сборку для своей ОС и архитектуры. После распаковки оставьте папку `runtime/` рядом с **DivineLabs Pack** (`divinelabs-pack`). В Rust SDK прежняя команда `divinepack` тоже доступна. [Сборки Rust SDK](https://github.com/TheDivineLabs/DivineLabs_Installer/actions/workflows/build.yml)
+
+В выпусках SDK 0.2.x те же команды запускаются через `divinepack`.
+
 В PowerShell:
 
 ```powershell
-.\divinepack.exe init --dir my-installer
-.\divinepack.exe validate --config my-installer/installer.json
-.\divinepack.exe build --config my-installer/installer.json --runtime win-x64 --output my-output
+.\divinelabs-pack.exe init --dir my-installer
+.\divinelabs-pack.exe validate --config my-installer/installer.json
+.\divinelabs-pack.exe build --config my-installer/installer.json --runtime win-x64 --output my-output
 ```
 
 Сначала получите рабочий демо-установщик, затем замените файлы в `application/` и
-отредактируйте конфиг. На Linux/macOS используйте `./divinepack` и соответствующий RID.
+отредактируйте конфиг. На Linux/macOS используйте `./divinelabs-pack` и соответствующий RID.
 При сборке по конфигу C#, Avalonia и .NET SDK не нужны. Для встраивания API используется .NET 10.
 
 | Платформа | Архитектуры | Результат сборки |

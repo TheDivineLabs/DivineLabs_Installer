@@ -8,7 +8,7 @@ $rid=([IO.File]::ReadAllText((Join-Path $Sdk 'runtime/runtime.json')) | ConvertF
 $debug=@(Get-ChildItem -LiteralPath $Sdk -Recurse -Force | Where-Object { $_.Extension -in '.pdb','.dbg','.dSYM' })
 if($debug.Count){throw 'SDK contains unwanted debugging artifacts.'}
 $extension=if($IsWindows){'.exe'}else{''}
-$cli=Join-Path $Sdk "divinepack$extension"
+$cli=Join-Path $Sdk "divinelabs-pack$extension"
 function Run([string]$Executable,[string[]]$Arguments,[string]$WorkingDirectory){
  $start=[Diagnostics.ProcessStartInfo]::new($Executable)
  if($WorkingDirectory){$start.WorkingDirectory=$WorkingDirectory}

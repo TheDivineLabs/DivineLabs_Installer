@@ -25,13 +25,15 @@ $package = $metadata.packages | Where-Object name -eq 'divinelabs-installer' | S
 $compiled = Join-Path $metadata.target_directory 'release'
 $windows = $Runtime.StartsWith('win-')
 $suffix = if ($windows) { '.exe' } else { '' }
-$cliName = "divinepack$suffix"
+$cliName = "divinelabs-pack$suffix"
 $entryPoint = "DivineLabs.Installer$suffix"
 $runtimeOutput = Join-Path $Output 'runtime'
 $licenses = Join-Path $runtimeOutput 'licenses'
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null
 $cli = Join-Path $Output $cliName
 Copy-Item -LiteralPath (Join-Path $compiled $cliName) -Destination $cli
+# Keep the filename used by existing SDK consumers.
+Copy-Item -LiteralPath $cli -Destination (Join-Path $Output "divinepack$suffix")
 Copy-Item -LiteralPath (Join-Path $compiled "divinelabs-installer$suffix") -Destination (Join-Path $runtimeOutput $entryPoint)
 & $cli runtime-metadata --runtime $Runtime --output $runtimeOutput
 if ($LASTEXITCODE -ne 0) { throw 'Cannot write Rust runtime metadata.' }

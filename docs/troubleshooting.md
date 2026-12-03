@@ -4,7 +4,7 @@
 
 | Symptom | Check |
 |---|---|
-| CLI not found | Extract SDK; run `./divinepack` on Unix or `.\divinepack.exe` in PowerShell. |
+| CLI not found | Extract SDK; run `./divinelabs-pack` on Unix or `.\divinelabs-pack.exe` in PowerShell. Older SDKs use `divinepack`. |
 | Missing/mismatched runtime | Keep `runtime/` beside CLI; `--runtime-dir` needs the target's `runtime.json`. |
 | Output is occupied | Use a new directory. Existing files are intentionally not overwritten. |
 | Missing entry point/branding | Paths resolve beside config; `entryPoint` resolves inside `source`. `validate` does not replace a build. |

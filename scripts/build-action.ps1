@@ -11,7 +11,7 @@ Set-StrictMode -Version Latest
 $hostOs = if ($IsWindows) { 'win' } elseif ($IsMacOS) { 'osx' } elseif ($IsLinux) { 'linux' } else { throw 'Unsupported host OS.' }
 $hostArch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 $hostRuntime = "$hostOs-$hostArch"
-if ($Runtime -ne $hostRuntime) { throw "Runner is $hostRuntime; use a matching runner for $Runtime. For cross-packaging use divinepack build --runtime-dir directly." }
+if ($Runtime -ne $hostRuntime) { throw "Runner is $hostRuntime; use a matching runner for $Runtime. For cross-packaging use divinelabs-pack build --runtime-dir directly." }
 if (-not $env:RUNNER_TEMP) { throw 'RUNNER_TEMP is required; run this helper in GitHub Actions.' }
 $configPath = (Resolve-Path -LiteralPath $Config).Path
 $outputPath = [IO.Path]::GetFullPath($Output)
@@ -32,7 +32,12 @@ if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -ne $expected[0
 $sdk = Join-Path $work 'sdk'; New-Item -ItemType Directory -Path $sdk | Out-Null
 if ($IsWindows) { Expand-Archive -LiteralPath $download -DestinationPath $sdk }
 else { & tar -xzf $download -C $sdk; if ($LASTEXITCODE -ne 0) { throw 'Cannot extract SDK.' } }
-$cli = Join-Path $sdk $(if ($IsWindows) { 'divinepack.exe' } else { 'divinepack' })
+$cliExtension = if ($IsWindows) { '.exe' } else { '' }
+$cli = Join-Path $sdk "divinelabs-pack$cliExtension"
+if (!(Test-Path -LiteralPath $cli -PathType Leaf)) {
+    $cli = Join-Path $sdk "divinepack$cliExtension"
+}
+if (!(Test-Path -LiteralPath $cli -PathType Leaf)) { throw 'DivineLabs Pack is missing from the SDK.' }
 & $cli validate --config $configPath
 if ($LASTEXITCODE -ne 0) { throw 'Installer config validation failed.' }
 & $cli build --config $configPath --runtime $Runtime --output $outputPath

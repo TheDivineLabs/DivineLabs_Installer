@@ -16,7 +16,11 @@ use divinelabs_installer::{
 };
 
 #[derive(Parser)]
-#[command(version, about = "DivineLabs Installer package and deployment tools")]
+#[command(
+    name = "divinelabs-pack",
+    version,
+    about = "DivineLabs Pack — build and manage application installers"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Operation,

@@ -147,8 +147,8 @@ impl Wizard {
         if self.session.package.is_none() && !self.session.uninstall {
             self.error = self
                 .t(
-                    "Build an installer with divinepack to install an application.",
-                    "Чтобы установить программу, соберите пакет через divinepack.",
+                    "Build an installer with DivineLabs Pack to install an application.",
+                    "Чтобы установить программу, соберите пакет через DivineLabs Pack.",
                 )
                 .into();
             return;

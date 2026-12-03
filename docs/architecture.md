@@ -19,7 +19,7 @@ it does not create an engine or mutate host application resources. Desktop and C
 
 ## Three ways to use it
 
-1. **Configuration:** `divinepack build` combines a config, payload and prebuilt Classic runtime.
+1. **Configuration:** `divinelabs-pack build` combines a config, payload and prebuilt Classic runtime.
 2. **Custom launcher:** reference Core and optional Platforms/Components, then call `IInstallerEngine` from your own UI.
 3. **Classic host:** reference Templates.Classic, create a session and open `ClassicWindow` in your Avalonia application.
 
