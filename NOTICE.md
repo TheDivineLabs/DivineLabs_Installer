@@ -10,7 +10,7 @@ The current SDK renders Classic with egui on Rust. Published 0.2.x builds includ
 No Idle Slayer or MusicWars game artwork is bundled in this repository.
 
 Avalonia, Avalonia Fluent theme, and related Avalonia packages are MIT licensed.
-Inter font is licensed under the SIL Open Font License.
+Inter v4.1 is licensed under the SIL Open Font License. Font sources and the release archive: https://github.com/rsms/inter/releases/tag/v4.1
 SkiaSharp and native graphics dependencies retain their respective upstream licenses.
 .NET redistribution is governed by the licenses distributed with the .NET SDK/runtime.
 The Rust SDK includes notices for its Cargo dependencies under runtime/licenses. The 0.2.x dependencies are tracked in the NuGet lockfiles.

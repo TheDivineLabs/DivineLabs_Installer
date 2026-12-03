@@ -37,6 +37,7 @@ Copy-Item -LiteralPath (Join-Path $compiled "divinelabs-installer$suffix") -Dest
 if ($LASTEXITCODE -ne 0) { throw 'Cannot write Rust runtime metadata.' }
 Copy-Item -LiteralPath "$root/LICENSE","$root/NOTICE.md" -Destination $Output
 Copy-Item -LiteralPath "$root/schemas" -Destination $Output -Recurse
+Copy-Item -LiteralPath "$root/assets/licenses/Inter-OFL.txt" -Destination $licenses
 $notices = [Text.StringBuilder]::new()
 foreach ($dependency in ($metadata.packages | Where-Object source | Sort-Object name, version)) {
  [void]$notices.AppendLine("$($dependency.name) $($dependency.version) ($($dependency.license))")

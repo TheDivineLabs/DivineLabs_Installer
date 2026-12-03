@@ -90,6 +90,7 @@ struct Wizard {
 
 impl Wizard {
     fn new(session: Session, context: &egui::Context) -> Self {
+        load_fonts(context);
         let logo = texture(context, LOGO, "DivineLabs logo").expect("embedded installer logo");
         let icon = session
             .icon
@@ -335,8 +336,8 @@ impl Wizard {
                     ui.selectable_value(&mut self.russian, true, "Русский");
                 });
         });
-        let light = self.t("☼  Light", "☼  Светлая");
-        let dark = self.t("☾  Dark", "☾  Тёмная");
+        let light = self.t("    Light", "    Светлая");
+        let dark = self.t("    Dark", "    Тёмная");
         let theme = lang.translate(vec2(156.0, 0.0));
         ui.scope_builder(egui::UiBuilder::new().max_rect(theme), |ui| {
             ui.spacing_mut().interact_size.y = 34.0;
@@ -348,6 +349,8 @@ impl Wizard {
                     ui.selectable_value(&mut self.dark, true, dark);
                 });
         });
+
+        theme_icon(ui, pos2(theme.left() + 14.0, center), self.dark, palette);
 
         let maxed = context.input(|input| input.viewport().maximized.unwrap_or(false));
         for (index, label) in [
@@ -423,7 +426,7 @@ impl Wizard {
                 icon,
                 self.session.product.branding.show_framework_branding,
             );
-            for (index, alpha) in [38, 25, 16].into_iter().enumerate() {
+            for (index, alpha) in [12, 8, 5].into_iter().enumerate() {
                 let bar = Rect::from_min_size(
                     pos2(
                         rect.left() + 44.0,
@@ -446,12 +449,14 @@ impl Wizard {
             Color32::from_rgba_unmultiplied(21, 23, 37, 207),
             false,
         );
-        let text = ui.painter().layout(
+        let mut job = egui::text::LayoutJob::simple(
             self.session.product.name.clone(),
-            FontId::proportional(34.0),
+            bold_font(34.0),
             rgb(0xe6c86e),
             rect.width() - 46.0,
         );
+        job.halign = Align::Center;
+        let text = ui.painter().layout_job(job);
         ui.painter().galley(
             pos2(
                 rect.center().x - text.size().x * 0.5,
@@ -536,7 +541,7 @@ impl Wizard {
         let height: f32 = if self.session.product.links.is_empty() {
             390.0
         } else {
-            440.0
+            456.0
         };
         let width = rect.width().min(660.0);
         let body = Rect::from_center_size(rect.center(), vec2(width, height.min(rect.height())));
@@ -787,7 +792,7 @@ impl Wizard {
                     });
                     card(ui, palette, palette.card).show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new("▰").size(30.0).color(palette.accent));
+                            folder_icon(ui, palette.accent);
                             let button_width = if uninstall { 0.0 } else { 110.0 };
                             let field_width =
                                 (ui.available_width() - button_width - 18.0).max(160.0);
@@ -1270,6 +1275,7 @@ impl eframe::App for Wizard {
         } else {
             egui::Theme::Light
         });
+        style_widgets(context, palette);
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(context, |ui| {
@@ -1407,7 +1413,7 @@ fn action(
     };
     let label = RichText::new(label).size(13.0).color(color);
     let label = if matches!(tone, Tone::Primary) {
-        label.strong()
+        label.font(bold_font(13.0))
     } else {
         label
     };
@@ -1454,7 +1460,11 @@ fn checkbox_card(ui: &mut Ui, palette: Palette, value: &mut bool, title: &str, h
 
 fn centered(ui: &mut Ui, rect: Rect, text: &str, size: f32, color: Color32, bold: bool) {
     let label = RichText::new(text).size(size).color(color);
-    let label = if bold { label.strong() } else { label };
+    let label = if bold {
+        label.font(bold_font(size))
+    } else {
+        label
+    };
     ui.scope_builder(
         egui::UiBuilder::new()
             .max_rect(rect)
@@ -1527,6 +1537,88 @@ fn gradient(ui: &Ui, rect: Rect, top: Color32, bottom: Color32, diagonal: bool) 
     mesh.add_triangle(0, 1, 2);
     mesh.add_triangle(0, 2, 3);
     ui.painter().add(egui::Shape::mesh(mesh));
+}
+
+fn load_fonts(context: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "Inter".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Inter-Regular.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "Inter Bold".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Inter-Bold.ttf"
+        ))),
+    );
+    let regular = fonts
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default();
+    regular.insert(0, "Inter".into());
+    let mut bold = regular.clone();
+    bold.insert(0, "Inter Bold".into());
+    fonts
+        .families
+        .insert(egui::FontFamily::Name("Inter Bold".into()), bold);
+    context.set_fonts(fonts);
+}
+
+fn bold_font(size: f32) -> FontId {
+    FontId::new(size, egui::FontFamily::Name("Inter Bold".into()))
+}
+
+fn style_widgets(context: &egui::Context, palette: Palette) {
+    context.style_mut(|style| {
+        let widget = &mut style.visuals.widgets;
+        for state in [
+            &mut widget.inactive,
+            &mut widget.hovered,
+            &mut widget.active,
+        ] {
+            state.bg_fill = palette.surface;
+            state.weak_bg_fill = palette.surface;
+            state.bg_stroke = Stroke::new(1.0_f32, palette.line);
+            state.fg_stroke = Stroke::new(1.0_f32, palette.text);
+            state.corner_radius = 7.into();
+        }
+        widget.hovered.weak_bg_fill = palette.card;
+        widget.hovered.bg_fill = palette.card;
+        widget.active.bg_stroke = Stroke::new(1.0_f32, palette.accent);
+        style.visuals.extreme_bg_color = palette.card;
+        style.visuals.panel_fill = palette.background;
+    });
+}
+
+fn theme_icon(ui: &Ui, center: Pos2, dark: bool, palette: Palette) {
+    if dark {
+        ui.painter().circle_filled(center, 4.5, palette.text);
+        ui.painter()
+            .circle_filled(center + vec2(2.2, -1.7), 3.8, palette.surface);
+    } else {
+        let stroke = Stroke::new(0.9_f32, palette.text);
+        ui.painter().circle_stroke(center, 2.4, stroke);
+        for ray in 0..8 {
+            let angle = std::f32::consts::TAU * ray as f32 / 8.0;
+            let unit = vec2(angle.cos(), angle.sin());
+            ui.painter()
+                .line_segment([center + unit * 3.9, center + unit * 5.3], stroke);
+        }
+    }
+}
+
+fn folder_icon(ui: &mut Ui, fill: Color32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(35.0, 40.0), Sense::hover());
+    let origin = rect.center() - vec2(13.0, 10.0);
+    ui.painter()
+        .rect_filled(Rect::from_min_size(origin, vec2(13.0, 7.0)), 2, fill);
+    ui.painter().rect_filled(
+        Rect::from_min_size(origin + vec2(0.0, 4.0), vec2(26.0, 16.0)),
+        3,
+        fill,
+    );
 }
 
 fn feature_icon(ui: &Ui, center: Pos2, accent: Color32, cut: Color32, settings: bool) {
