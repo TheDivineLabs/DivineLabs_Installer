@@ -428,24 +428,15 @@ impl Wizard {
             draw_image(ui, cover, rect, true);
         } else {
             gradient(ui, rect, rgb(0x6455e5), rgb(0x17182b), true);
-            let top = rect.top() + (rect.height() - 500.0).max(38.0) * 0.48;
-            let icon =
-                Rect::from_center_size(pos2(rect.center().x, top + 84.0), Vec2::splat(168.0));
+            let icon = Rect::from_center_size(
+                pos2(rect.center().x, rect.top() + rect.height() * 0.43),
+                Vec2::splat(rect.width() * 0.45),
+            );
             self.product_icon(
                 ui,
                 icon,
                 self.session.product.branding.show_framework_branding,
             );
-            for (index, color) in [0x625bab, 0x514b91, 0x413b7a].into_iter().enumerate() {
-                let bar = Rect::from_min_size(
-                    pos2(
-                        rect.left() + 44.0,
-                        icon.bottom() + 28.0 + index as f32 * 73.0,
-                    ),
-                    vec2(rect.width() - 88.0, 45.0),
-                );
-                ui.painter().rect_filled(bar, 12, rgb(color));
-            }
         }
         let tint = Rect::from_min_max(
             pos2(rect.left(), rect.top() + rect.height() * 0.45),
@@ -544,11 +535,9 @@ impl Wizard {
     }
 
     fn welcome(&mut self, ui: &mut Ui, rect: Rect, palette: Palette) {
-        let height: f32 = if self.session.product.links.is_empty() {
-            390.0
-        } else {
-            456.0
-        };
+        let height: f32 = 356.0
+            + if self.session.uninstall { 34.0 } else { 0.0 }
+            + if self.session.product.links.is_empty() { 0.0 } else { 66.0 };
         let width = rect.width().min(660.0);
         let body = Rect::from_center_size(rect.center(), vec2(width, height.min(rect.height())));
         let scale = (body.height() / height).clamp(0.69, 1.0);
@@ -577,7 +566,7 @@ impl Wizard {
         } else {
             (
                 self.t("Welcome", "Добро пожаловать"),
-                self.t("Make yourself at home", "Всё готово для вашей программы."),
+                "",
                 self.session.product.description.as_str(),
             )
         };
@@ -586,6 +575,9 @@ impl Wizard {
             (titles.1, 22.0, palette.muted, 34.0),
             (titles.2, 15.0, palette.muted, 50.0),
         ] {
+            if text.is_empty() {
+                continue;
+            }
             centered(
                 ui,
                 horizontal_band(body, offset, line * scale),
@@ -766,7 +758,7 @@ impl Wizard {
         } else {
             format!("Choose a folder for {}.", self.session.product.name)
         };
-        let browse = self.t("Browse", "Изменить");
+        let browse = self.t("Browse…", "Выбрать…");
         let picker = self.t("Application folder", "Папка программы");
         let desktop = self.t(
             "Create a desktop shortcut",
@@ -797,27 +789,50 @@ impl Wizard {
                         ui.add_space(22.0);
                     });
                     card(ui, palette, palette.card).show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            folder_icon(ui, palette.accent);
-                            let button_width = if uninstall { 0.0 } else { 110.0 };
-                            let field_width =
-                                (ui.available_width() - button_width - 18.0).max(160.0);
-                            ui.add_sized(
-                                [field_width, 42.0],
-                                egui::TextEdit::singleline(&mut self.target)
-                                    .interactive(!uninstall)
-                                    .font(FontId::proportional(14.0)),
-                            );
-                            if !uninstall
-                                && ui.add_sized([104.0, 42.0], Button::new(browse)).clicked()
-                                && let Some(path) = rfd::FileDialog::new()
-                                    .set_title(picker)
-                                    .set_directory(&self.target)
-                                    .pick_folder()
-                            {
-                                self.target = path.display().to_string();
-                            }
-                        });
+                        ui.allocate_ui_with_layout(
+                            vec2(ui.available_width(), 42.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                ui.spacing_mut().item_spacing.x = 12.0;
+                                folder_icon(ui, palette.accent);
+                                let browse_width = 110.0;
+                                let field_width = ui.available_width()
+                                    - if uninstall {
+                                        0.0
+                                    } else {
+                                        browse_width + ui.spacing().item_spacing.x
+                                    };
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut self.target)
+                                        .interactive(!uninstall)
+                                        .font(FontId::proportional(14.0))
+                                        .text_color(palette.text)
+                                        .background_color(palette.surface)
+                                        .margin(egui::Margin::symmetric(12, 6))
+                                        .desired_width(field_width - 24.0)
+                                        .min_size(vec2(field_width, 42.0))
+                                        .vertical_align(Align::Center),
+                                );
+                                if !uninstall
+                                    && ui.add_sized(
+                                        [browse_width, 42.0],
+                                        Button::new(
+                                            RichText::new(browse).size(13.0).color(palette.text),
+                                        )
+                                            .fill(palette.surface)
+                                            .stroke(Stroke::new(1.0, palette.line))
+                                        .corner_radius(7),
+                                    )
+                                    .clicked()
+                                    && let Some(path) = rfd::FileDialog::new()
+                                        .set_title(picker)
+                                        .set_directory(&self.target)
+                                        .pick_folder()
+                                {
+                                    self.target = path.to_string_lossy().into_owned();
+                                }
+                            },
+                        );
                     });
                     let hint = if uninstall {
                         self.t(
@@ -833,17 +848,11 @@ impl Wizard {
                     ui.add_space(6.0);
                     ui.label(RichText::new(hint).size(12.0).color(palette.muted));
                     ui.add_space(16.0);
-                    if !uninstall {
+                    if !uninstall && !self.installations.is_empty() {
                         egui::CollapsingHeader::new(
                             self.t("Other installations", "Другие установки программы"),
                         )
                         .show(ui, |ui| {
-                            if self.installations.is_empty() {
-                                ui.label(self.t(
-                                    "No other installations found.",
-                                    "Других установок не найдено.",
-                                ));
-                            }
                             for (path, version) in &self.installations {
                                 if ui
                                     .button(format!("{}  ·  {version}", path.display()))
@@ -990,8 +999,9 @@ impl Wizard {
         .enumerate()
         {
             let row = horizontal_band(body, 259.0 + index as f32 * 33.0, 31.0);
-            let status = if self.progress >= [45, 95, 100][index] {
-                self.t("Done  ✓", "Готово  ✓")
+            let complete = self.progress >= [45, 95, 100][index];
+            let status = if complete {
+                self.t("Done", "Готово")
             } else if self.progress >= [0, 45, 95][index] {
                 self.t("In progress…", "Выполняется…")
             } else {
@@ -1005,8 +1015,20 @@ impl Wizard {
                 FontId::proportional(13.0),
                 palette.text,
             );
+            let right = pos2(row.right() - 12.0, row.center().y);
+            if complete {
+                let mark = right - vec2(5.0, 0.0);
+                ui.painter().add(egui::Shape::line(
+                    vec![
+                        mark + vec2(-5.0, 0.0),
+                        mark + vec2(-1.0, 4.0),
+                        mark + vec2(5.0, -4.0),
+                    ],
+                    Stroke::new(1.6, palette.accent),
+                ));
+            }
             ui.painter().text(
-                pos2(row.right() - 12.0, row.center().y),
+                right - vec2(if complete { 20.0 } else { 0.0 }, 0.0),
                 Align2::RIGHT_CENTER,
                 status,
                 FontId::proportional(12.0),
@@ -1152,23 +1174,29 @@ impl Wizard {
         let show_back = matches!(self.page, Page::Licenses | Page::Options);
         let mut right = rect.right();
         if show_next {
-            let label = if self.page == Page::Options && self.session.uninstall {
+            let removing = self.page == Page::Options && self.session.uninstall;
+            let label = if removing {
                 self.t("Uninstall", "Удалить")
             } else if self.page == Page::Options {
-                self.t("Install →", "Установить →")
+                self.t("Install", "Установить")
             } else {
-                self.t("Next →", "Далее →")
+                self.t("Next", "Далее")
             };
-            if action(
-                ui,
-                primary,
-                label,
-                palette,
-                Tone::Primary,
-                self.page != Page::Licenses || self.accepted,
-            )
-            .clicked()
-            {
+            let enabled = self.page != Page::Licenses || self.accepted;
+            let response = action(ui, primary, label, palette, Tone::Primary, enabled);
+            if !removing {
+                let mark = pos2(primary.right() - 16.0, primary.center().y);
+                let color = Color32::WHITE.gamma_multiply(if enabled { 1.0 } else { 0.45 });
+                ui.painter().add(egui::Shape::line(
+                    vec![
+                        mark + vec2(-3.0, -4.0),
+                        mark + vec2(1.0, 0.0),
+                        mark + vec2(-3.0, 4.0),
+                    ],
+                    Stroke::new(1.6, color),
+                ));
+            }
+            if response.clicked() {
                 self.advance(&cx);
             }
             right -= 150.0;
@@ -1615,16 +1643,25 @@ fn theme_icon(ui: &Ui, center: Pos2, dark: bool, palette: Palette) {
     }
 }
 
-fn folder_icon(ui: &mut Ui, fill: Color32) {
-    let (rect, _) = ui.allocate_exact_size(vec2(35.0, 40.0), Sense::hover());
-    let origin = rect.center() - vec2(13.0, 10.0);
-    ui.painter()
-        .rect_filled(Rect::from_min_size(origin, vec2(13.0, 7.0)), 2, fill);
-    ui.painter().rect_filled(
-        Rect::from_min_size(origin + vec2(0.0, 4.0), vec2(26.0, 16.0)),
-        3,
-        fill,
-    );
+fn folder_icon(ui: &mut Ui, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(34.0, 42.0), Sense::hover());
+    let center = rect.center();
+    let outline = [
+        (-12.0, -8.0),
+        (-4.0, -8.0),
+        (0.0, -4.0),
+        (10.0, -4.0),
+        (12.0, -2.0),
+        (12.0, 7.0),
+        (10.0, 9.0),
+        (-10.0, 9.0),
+        (-12.0, 7.0),
+        (-12.0, -8.0),
+    ];
+    ui.painter().add(egui::Shape::line(
+        outline.into_iter().map(|(x, y)| center + vec2(x, y)).collect(),
+        Stroke::new(1.8, color),
+    ));
 }
 
 fn feature_icon(ui: &Ui, center: Pos2, accent: Color32, cut: Color32, settings: bool) {
