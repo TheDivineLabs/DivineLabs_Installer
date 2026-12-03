@@ -820,7 +820,7 @@ impl Wizard {
                                             RichText::new(browse).size(13.0).color(palette.text),
                                         )
                                             .fill(palette.surface)
-                                            .stroke(Stroke::new(1.0, palette.line))
+                                            .stroke(Stroke::new(1.0_f32, palette.line))
                                         .corner_radius(7),
                                     )
                                     .clicked()
@@ -1024,7 +1024,7 @@ impl Wizard {
                         mark + vec2(-1.0, 4.0),
                         mark + vec2(5.0, -4.0),
                     ],
-                    Stroke::new(1.6, palette.accent),
+                    Stroke::new(1.6_f32, palette.accent),
                 ));
             }
             ui.painter().text(
@@ -1193,7 +1193,7 @@ impl Wizard {
                         mark + vec2(1.0, 0.0),
                         mark + vec2(-3.0, 4.0),
                     ],
-                    Stroke::new(1.6, color),
+                    Stroke::new(1.6_f32, color),
                 ));
             }
             if response.clicked() {
@@ -1660,7 +1660,7 @@ fn folder_icon(ui: &mut Ui, color: Color32) {
     ];
     ui.painter().add(egui::Shape::line(
         outline.into_iter().map(|(x, y)| center + vec2(x, y)).collect(),
-        Stroke::new(1.8, color),
+        Stroke::new(1.8_f32, color),
     ));
 }
 
