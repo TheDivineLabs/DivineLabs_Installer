@@ -336,14 +336,24 @@ impl Wizard {
                     ui.selectable_value(&mut self.russian, true, "Русский");
                 });
         });
-        let light = self.t("    Light", "    Светлая");
-        let dark = self.t("    Dark", "    Тёмная");
+        let light = self.t("Light", "Светлая");
+        let dark = self.t("Dark", "Тёмная");
+        let mut selected_theme = egui::text::LayoutJob::default();
+        selected_theme.append(
+            if self.dark { dark } else { light },
+            17.0,
+            egui::TextFormat {
+                font_id: FontId::proportional(12.0),
+                color: palette.text,
+                ..Default::default()
+            },
+        );
         let theme = lang.translate(vec2(156.0, 0.0));
         ui.scope_builder(egui::UiBuilder::new().max_rect(theme), |ui| {
             ui.spacing_mut().interact_size.y = 34.0;
             ComboBox::from_id_salt("theme")
                 .width(134.0)
-                .selected_text(if self.dark { dark } else { light })
+                .selected_text(selected_theme)
                 .show_ui(ui, |ui| {
                     ui.selectable_value(&mut self.dark, false, light);
                     ui.selectable_value(&mut self.dark, true, dark);
@@ -426,7 +436,7 @@ impl Wizard {
                 icon,
                 self.session.product.branding.show_framework_branding,
             );
-            for (index, alpha) in [12, 8, 5].into_iter().enumerate() {
+            for (index, color) in [0x625bab, 0x514b91, 0x413b7a].into_iter().enumerate() {
                 let bar = Rect::from_min_size(
                     pos2(
                         rect.left() + 44.0,
@@ -434,8 +444,7 @@ impl Wizard {
                     ),
                     vec2(rect.width() - 88.0, 45.0),
                 );
-                ui.painter()
-                    .rect_filled(bar, 12, Color32::from_white_alpha(alpha));
+                ui.painter().rect_filled(bar, 12, rgb(color));
             }
         }
         let tint = Rect::from_min_max(
@@ -458,10 +467,7 @@ impl Wizard {
         job.halign = Align::Center;
         let text = ui.painter().layout_job(job);
         ui.painter().galley(
-            pos2(
-                rect.center().x - text.size().x * 0.5,
-                rect.bottom() - 58.0 - text.size().y,
-            ),
+            pos2(rect.center().x, rect.bottom() - 58.0 - text.size().y),
             text,
             rgb(0xe6c86e),
         );
